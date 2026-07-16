@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — TravelTracker</title>
+  <meta name="description" content="Manage your travel expenses, trips, and analytics in one place.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/dashboard.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+  <!-- ===== TOP NAVBAR ===== -->
+  <nav class="navbar">
+    <div class="nav-inner" style="max-width:100%">
+      <div style="display:flex;align-items:center;gap:12px">
+        <button class="btn btn-icon btn-secondary" id="sidebarToggle" style="display:none">☰</button>
+        <a href="/" class="logo">
+          <div class="logo-icon">✈️</div>
+          TravelTracker
+        </a>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <button class="btn btn-primary btn-sm" onclick="openAddExpense()">+ Add Expense</button>
+        <div class="dropdown-wrap">
+          <div class="user-chip" style="padding:6px 10px;cursor:pointer">
+            <div class="user-avatar js-avatar">?</div>
+            <div class="user-info" style="display:none" id="topUserInfo">
+              <div class="user-name js-username">User</div>
+            </div>
+          </div>
+          <div class="dropdown-menu" style="min-width:200px">
+            <div style="padding:12px 16px;border-bottom:1px solid var(--border)">
+              <div style="font-size:0.85rem;font-weight:700;color:var(--text-primary)" class="js-username">User</div>
+              <div style="font-size:0.75rem;color:var(--text-muted)" class="js-useremail">email</div>
+            </div>
+            <button class="dropdown-item" onclick="navigateTo('profile')">👤 Profile Settings</button>
+            <div class="dropdown-divider"></div>
+            <button class="dropdown-item" id="logoutBtn" style="color:#f87171">🚪 Sign Out</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ===== LAYOUT ===== -->
+  <div class="dash-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-section">
+        <div class="sidebar-label">Main</div>
+        <button class="sidebar-item active" data-page="overview">
+          <span class="sidebar-icon">📊</span> Overview
+        </button>
+        <button class="sidebar-item" data-page="expenses">
+          <span class="sidebar-icon">💸</span> Expenses
+        </button>
+        <button class="sidebar-item" data-page="trips">
+          <span class="sidebar-icon">✈️</span> My Trips
+        </button>
+        <button class="sidebar-item" data-page="analytics">
+          <span class="sidebar-icon">📈</span> Analytics
+        </button>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-label">Tools</div>
+        <button class="sidebar-item" data-page="dsa">
+          <span class="sidebar-icon">🧠</span> DSA Visualizer
+        </button>
+        <button class="sidebar-item" data-page="profile">
+          <span class="sidebar-icon">👤</span> Profile
+        </button>
+      </div>
+      <div class="sidebar-bottom">
+        <div class="user-chip">
+          <div class="user-avatar js-avatar">?</div>
+          <div class="user-info">
+            <div class="user-name js-username">Loading…</div>
+            <div class="user-role js-useremail">email</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+      <!-- ===== OVERVIEW PAGE ===== -->
+      <div class="page active" id="page-overview">
+        <div class="page-header">
+          <div>
+            <h1>Good day 👋</h1>
+            <p>Here's your travel spending at a glance.</p>
+          </div>
+          <div class="page-actions">
+            <button class="btn btn-primary" id="addExpenseBtn">+ Add Expense</button>
+          </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-row">
+          <div class="stat-card stat-card-blue">
+            <div class="stat-icon">💰</div>
+            <div class="stat-value" id="stat-total">$0.00</div>
+            <div class="stat-label">Total Spent</div>
+          </div>
+          <div class="stat-card stat-card-green">
+            <div class="stat-icon">📋</div>
+            <div class="stat-value" id="stat-count">0</div>
+            <div class="stat-label">Expenses Logged</div>
+          </div>
+          <div class="stat-card stat-card-amber">
+            <div class="stat-icon">📅</div>
+            <div class="stat-value" id="stat-month">$0.00</div>
+            <div class="stat-label">This Month</div>
+          </div>
+          <div class="stat-card stat-card-purple">
+            <div class="stat-icon">⚖️</div>
+            <div class="stat-value" id="stat-avg">$0.00</div>
+            <div class="stat-label">Avg per Expense</div>
+          </div>
+        </div>
+
+        <!-- Budget Progress -->
+        <div class="card" style="margin-bottom:24px">
+          <div class="card-title">🎯 Budget Usage</div>
+          <div class="progress-bar-wrap" style="height:10px;margin-bottom:8px">
+            <div class="progress-bar" id="budgetBar" style="width:0%;background:#10b981"></div>
+          </div>
+          <div style="font-size:0.82rem;color:var(--text-muted)" id="budgetLabel">Set a budget in Profile to track usage.</div>
+        </div>
+
+        <!-- Charts Row -->
+        <div class="charts-row">
+          <div class="chart-card">
+            <div class="chart-header">
+              <div class="chart-title">📊 Monthly Spending</div>
+            </div>
+            <canvas id="spendingChart"></canvas>
+          </div>
+          <div class="chart-card">
+            <div class="chart-header">
+              <div class="chart-title">🍩 By Category</div>
+            </div>
+            <canvas id="categoryChart"></canvas>
+            <div class="chart-legend" id="catLegend"></div>
+          </div>
+        </div>
+
+        <!-- Recent Expenses -->
+        <div class="table-card">
+          <div class="table-header">
+            <div class="table-title">🕒 Recent Expenses</div>
+            <button class="btn btn-secondary btn-sm" onclick="navigateTo('expenses')">View All →</button>
+          </div>
+          <div id="recentExpenses"></div>
+        </div>
+      </div>
+
+      <!-- ===== EXPENSES PAGE ===== -->
+      <div class="page" id="page-expenses">
+        <div class="page-header">
+          <div>
+            <h1>Expenses</h1>
+            <p id="expenseTableCount">Loading…</p>
+          </div>
+          <div class="page-actions">
+            <button class="btn btn-primary" id="addExpenseBtnPage">+ Add Expense</button>
+          </div>
+        </div>
+
+        <div class="table-card">
+          <div class="table-header">
+            <div class="table-title">All Expenses</div>
+            <div class="table-controls">
+              <div class="search-input-wrap">
+                <span class="search-icon">🔍</span>
+                <input class="form-control search-input" id="expenseSearch" placeholder="Search expenses…">
+              </div>
+              <select class="form-control" id="categoryFilter" style="width:auto">
+                <option value="">All Categories</option>
+                <option value="food">🍽️ Food</option>
+                <option value="transport">🚗 Transport</option>
+                <option value="accommodation">🏨 Accommodation</option>
+                <option value="entertainment">🎭 Entertainment</option>
+                <option value="shopping">🛍️ Shopping</option>
+                <option value="health">💊 Health</option>
+                <option value="communication">📱 Communication</option>
+                <option value="other">🔧 Other</option>
+              </select>
+            </div>
+          </div>
+          <table class="expense-table">
+            <thead>
+              <tr>
+                <th data-sort="description">Description</th>
+                <th>Category</th>
+                <th data-sort="date">Date ↕</th>
+                <th>Original</th>
+                <th data-sort="amount">USD Amount ↕</th>
+                <th>Trip</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="expenseTbody">
+              <tr><td colspan="7"><div class="table-empty"><div class="empty-icon">⏳</div><p>Loading expenses…</p></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ===== TRIPS PAGE ===== -->
+      <div class="page" id="page-trips">
+        <div class="page-header">
+          <div>
+            <h1>My Trips</h1>
+            <p>Manage your travel itineraries and budgets.</p>
+          </div>
+          <div class="page-actions">
+            <button class="btn btn-primary" id="addTripBtn">+ New Trip</button>
+          </div>
+        </div>
+        <div class="trips-grid" id="tripsGrid">
+          <div class="table-empty" style="grid-column:1/-1"><div class="empty-icon">⏳</div><p>Loading trips…</p></div>
+        </div>
+      </div>
+
+      <!-- ===== ANALYTICS PAGE ===== -->
+      <div class="page" id="page-analytics">
+        <div class="page-header">
+          <div>
+            <h1>Analytics</h1>
+            <p>Deep insights into your spending patterns.</p>
+          </div>
+        </div>
+
+        <div class="analytics-grid">
+          <div class="analytics-chart-card">
+            <div class="chart-header"><div class="chart-title">📈 Monthly Trend (12 months)</div></div>
+            <canvas id="monthlyChart"></canvas>
+          </div>
+          <div class="analytics-chart-card">
+            <div class="chart-header"><div class="chart-title">🏆 Top 5 Expenses</div></div>
+            <div id="topExpensesList"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">📂 Category Breakdown</div>
+          <div class="category-breakdown" id="catBreakdown"></div>
+        </div>
+      </div>
+
+      <!-- ===== DSA VISUALIZER PAGE ===== -->
+      <div class="page dsa-page" id="page-dsa">
+        <div class="page-header">
+          <div>
+            <h1>🧠 DSA Visualizer</h1>
+            <p>Explore the data structures and algorithms powering TravelTracker.</p>
+          </div>
+        </div>
+
+        <div class="dsa-tabs">
+          <button class="dsa-tab-btn active" data-dsa="stack">📚 Stack</button>
+          <button class="dsa-tab-btn" data-dsa="bst">🌳 BST</button>
+          <button class="dsa-tab-btn" data-dsa="hashmap">🗂️ Hash Map</button>
+          <button class="dsa-tab-btn" data-dsa="quicksort">⚡ QuickSort</button>
+          <button class="dsa-tab-btn" data-dsa="graph">🌐 Graph</button>
+        </div>
+
+        <div id="dsa-stack" class="dsa-content">
+          <div class="card" style="margin-bottom:20px">
+            <div class="card-title">Stack — Expense History & Undo</div>
+            <p style="color:var(--text-secondary);margin-bottom:16px">A Stack (Last In First Out) manages expense history. When you add an expense it's pushed; when you undo, it's popped. O(1) for both operations.</p>
+            <div style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:20px">
+              <div class="stat-card" style="flex:1;min-width:160px"><div class="stat-icon" style="background:rgba(37,99,235,0.12);color:#60a5fa">push()</div><div class="stat-value" style="font-size:1.2rem">O(1)</div><div class="stat-label">Add expense</div></div>
+              <div class="stat-card" style="flex:1;min-width:160px"><div class="stat-icon" style="background:rgba(239,68,68,0.12);color:#f87171">pop()</div><div class="stat-value" style="font-size:1.2rem">O(1)</div><div class="stat-label">Undo expense</div></div>
+              <div class="stat-card" style="flex:1;min-width:160px"><div class="stat-icon" style="background:rgba(16,185,129,0.12);color:#34d399">peek()</div><div class="stat-value" style="font-size:1.2rem">O(1)</div><div class="stat-label">View latest</div></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title">C++ Implementation</div>
+            <div class="code-block"><span class="code-comment">// Stack for Expense History — O(1) push/pop</span>
+<span class="code-keyword">class</span> <span class="code-func">ExpenseStack</span> {
+<span class="code-keyword">private</span>:
+    vector&lt;Expense&gt; data;
+
+<span class="code-keyword">public</span>:
+    <span class="code-keyword">void</span> <span class="code-func">push</span>(Expense e) {
+        data.push_back(e);  <span class="code-comment">// O(1) amortized</span>
+    }
+
+    Expense <span class="code-func">pop</span>() {
+        <span class="code-keyword">if</span> (isEmpty()) <span class="code-keyword">throw</span> runtime_error(<span class="code-string">"Empty stack"</span>);
+        Expense top = data.back();
+        data.pop_back();    <span class="code-comment">// O(1)</span>
+        <span class="code-keyword">return</span> top;
+    }
+
+    Expense <span class="code-func">peek</span>() { <span class="code-keyword">return</span> data.back(); }   <span class="code-comment">// O(1)</span>
+    <span class="code-keyword">bool</span> <span class="code-func">isEmpty</span>() { <span class="code-keyword">return</span> data.empty(); }
+    <span class="code-keyword">int</span> <span class="code-func">size</span>() { <span class="code-keyword">return</span> data.size(); }
+};</div>
+          </div>
+        </div>
+
+        <div id="dsa-bst" class="dsa-content hidden">
+          <div class="card" style="margin-bottom:20px">
+            <div class="card-title">Binary Search Tree — Category Organization</div>
+            <p style="color:var(--text-secondary);margin-bottom:16px">Categories are nodes in a BST. In-order traversal produces a sorted list. Search/insert in O(log n) average case.</p>
+          </div>
+          <div class="card">
+            <div class="card-title">C++ Implementation</div>
+            <div class="code-block"><span class="code-keyword">struct</span> CategoryNode {
+    string category;
+    <span class="code-keyword">double</span> totalAmount;
+    CategoryNode *left, *right;
+    CategoryNode(string c, <span class="code-keyword">double</span> a) :
+        category(c), totalAmount(a), left(<span class="code-keyword">nullptr</span>), right(<span class="code-keyword">nullptr</span>) {}
+};
+
+<span class="code-keyword">class</span> <span class="code-func">CategoryBST</span> {
+<span class="code-keyword">public</span>:
+    CategoryNode* <span class="code-func">insert</span>(CategoryNode* root, string cat, <span class="code-keyword">double</span> amt) {
+        <span class="code-keyword">if</span> (!root) <span class="code-keyword">return new</span> CategoryNode(cat, amt);
+        <span class="code-keyword">if</span> (cat &lt; root-&gt;category)
+            root-&gt;left = insert(root-&gt;left, cat, amt);
+        <span class="code-keyword">else if</span> (cat &gt; root-&gt;category)
+            root-&gt;right = insert(root-&gt;right, cat, amt);
+        <span class="code-keyword">else</span>
+            root-&gt;totalAmount += amt;  <span class="code-comment">// duplicate — accumulate</span>
+        <span class="code-keyword">return</span> root;
+    }
+    <span class="code-comment">// In-order gives sorted categories — O(n)</span>
+    <span class="code-keyword">void</span> <span class="code-func">inorder</span>(CategoryNode* root) {
+        <span class="code-keyword">if</span> (!root) <span class="code-keyword">return</span>;
+        inorder(root-&gt;left);
+        cout &lt;&lt; root-&gt;category &lt;&lt; <span class="code-string">": $"</span> &lt;&lt; root-&gt;totalAmount &lt;&lt; endl;
+        inorder(root-&gt;right);
+    }
+};</div>
+          </div>
+        </div>
+
+        <div id="dsa-hashmap" class="dsa-content hidden">
+          <div class="card" style="margin-bottom:20px">
+            <div class="card-title">Hash Map — O(1) Currency Conversion</div>
+            <p style="color:var(--text-secondary);margin-bottom:16px">An unordered_map stores exchange rates for 10 currencies. Lookup is O(1) average — instant conversion at scale.</p>
+          </div>
+          <div class="card">
+            <div class="card-title">C++ Implementation</div>
+            <div class="code-block"><span class="code-keyword">class</span> <span class="code-func">CurrencyConverter</span> {
+<span class="code-keyword">private</span>:
+    unordered_map&lt;string, <span class="code-keyword">double</span>&gt; rates;  <span class="code-comment">// O(1) avg lookup</span>
+
+<span class="code-keyword">public</span>:
+    <span class="code-func">CurrencyConverter</span>() {
+        rates = { {<span class="code-string">"USD"</span>,<span class="code-num">1.0</span>}, {<span class="code-string">"EUR"</span>,<span class="code-num">0.92</span>},
+                  {<span class="code-string">"GBP"</span>,<span class="code-num">0.79</span>}, {<span class="code-string">"JPY"</span>,<span class="code-num">149.5</span>},
+                  {<span class="code-string">"INR"</span>,<span class="code-num">83.2</span>}, {<span class="code-string">"CAD"</span>,<span class="code-num">1.36</span>} };
+    }
+
+    <span class="code-keyword">double</span> <span class="code-func">toUSD</span>(<span class="code-keyword">double</span> amount, string from) {
+        <span class="code-keyword">if</span> (rates.find(from) == rates.end())
+            <span class="code-keyword">throw</span> invalid_argument(<span class="code-string">"Unknown currency"</span>);
+        <span class="code-keyword">return</span> amount / rates[from];  <span class="code-comment">// O(1)</span>
+    }
+
+    <span class="code-keyword">double</span> <span class="code-func">convert</span>(<span class="code-keyword">double</span> amount, string from, string to) {
+        <span class="code-keyword">return</span> toUSD(amount, from) * rates[to];
+    }
+};</div>
+          </div>
+        </div>
+
+        <div id="dsa-quicksort" class="dsa-content hidden">
+          <div class="card" style="margin-bottom:20px">
+            <div class="card-title">QuickSort — Expense Sorting</div>
+            <p style="color:var(--text-secondary);margin-bottom:16px">Expenses are sorted by date, amount, or category using QuickSort. Average O(n log n), worst case O(n²) but rare with good pivot selection.</p>
+          </div>
+          <div class="card">
+            <div class="card-title">C++ Implementation</div>
+            <div class="code-block"><span class="code-keyword">int</span> <span class="code-func">partition</span>(vector&lt;Expense&gt;&amp; v, <span class="code-keyword">int</span> lo, <span class="code-keyword">int</span> hi) {
+    <span class="code-keyword">double</span> pivot = v[hi].amountUSD;
+    <span class="code-keyword">int</span> i = lo - <span class="code-num">1</span>;
+    <span class="code-keyword">for</span> (<span class="code-keyword">int</span> j = lo; j &lt; hi; ++j) {
+        <span class="code-keyword">if</span> (v[j].amountUSD &lt;= pivot) swap(v[++i], v[j]);
+    }
+    swap(v[i + <span class="code-num">1</span>], v[hi]);
+    <span class="code-keyword">return</span> i + <span class="code-num">1</span>;
+}
+
+<span class="code-keyword">void</span> <span class="code-func">quickSort</span>(vector&lt;Expense&gt;&amp; v, <span class="code-keyword">int</span> lo, <span class="code-keyword">int</span> hi) {
+    <span class="code-keyword">if</span> (lo &lt; hi) {
+        <span class="code-keyword">int</span> pi = partition(v, lo, hi);
+        quickSort(v, lo, pi - <span class="code-num">1</span>);   <span class="code-comment">// left sub-array</span>
+        quickSort(v, pi + <span class="code-num">1</span>, hi);   <span class="code-comment">// right sub-array</span>
+    }
+}
+<span class="code-comment">// Call: quickSort(expenses, 0, expenses.size()-1);
+// Time: O(n log n) avg | Space: O(log n) stack</span></div>
+          </div>
+        </div>
+
+        <div id="dsa-graph" class="dsa-content hidden">
+          <div class="card" style="margin-bottom:20px">
+            <div class="card-title">Graph — Trip & Spending Optimization</div>
+            <p style="color:var(--text-secondary);margin-bottom:16px">Categories and trips are modeled as vertices in a weighted directed graph. Edges represent spending flows. BFS/DFS traversal surfaces budget insights.</p>
+          </div>
+          <div class="card">
+            <div class="card-title">C++ Implementation</div>
+            <div class="code-block"><span class="code-keyword">class</span> <span class="code-func">SpendingGraph</span> {
+<span class="code-keyword">private</span>:
+    unordered_map&lt;string, vector&lt;pair&lt;string,<span class="code-keyword">double</span>&gt;&gt;&gt; adj;
+
+<span class="code-keyword">public</span>:
+    <span class="code-comment">// Add weighted edge: category → trip with $ amount</span>
+    <span class="code-keyword">void</span> <span class="code-func">addEdge</span>(string cat, string trip, <span class="code-keyword">double</span> amount) {
+        adj[cat].push_back({trip, amount});
+    }
+
+    <span class="code-comment">// BFS to find all reachable categories from a source</span>
+    vector&lt;string&gt; <span class="code-func">bfs</span>(string start) {
+        queue&lt;string&gt; q;
+        unordered_set&lt;string&gt; visited;
+        vector&lt;string&gt; result;
+        q.push(start); visited.insert(start);
+        <span class="code-keyword">while</span> (!q.empty()) {
+            string node = q.front(); q.pop();
+            result.push_back(node);
+            <span class="code-keyword">for</span> (<span class="code-keyword">auto</span>&amp; [neighbour, w] : adj[node]) {
+                <span class="code-keyword">if</span> (!visited.count(neighbour)) {
+                    visited.insert(neighbour);
+                    q.push(neighbour);
+                }
+            }
+        }
+        <span class="code-keyword">return</span> result;  <span class="code-comment">// O(V + E)</span>
+    }
+};</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== PROFILE PAGE ===== -->
+      <div class="page" id="page-profile">
+        <div class="page-header">
+          <div>
+            <h1>Profile & Settings</h1>
+            <p>Manage your account and preferences.</p>
+          </div>
+        </div>
+
+        <div class="profile-grid">
+          <!-- Profile card -->
+          <div>
+            <div class="profile-card">
+              <div class="profile-avatar-lg" id="profileAvatar">?</div>
+              <div class="profile-name" id="profileDisplayName">Loading…</div>
+              <div class="profile-email" id="profileDisplayEmail">email</div>
+              <div class="profile-stat">
+                <div class="profile-stat-num" id="profileExpCount">0</div>
+                <div class="profile-stat-label">Expenses</div>
+              </div>
+              <div class="profile-stat">
+                <div class="profile-stat-num" id="profileTripCount">0</div>
+                <div class="profile-stat-label">Trips</div>
+              </div>
+              <div class="profile-stat">
+                <div class="profile-stat-num" id="profileTotalSpent">$0</div>
+                <div class="profile-stat-label">Total Spent</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Settings forms -->
+          <div style="display:flex;flex-direction:column;gap:20px">
+            <div class="card">
+              <div class="card-title">👤 Account Settings</div>
+              <form id="profileForm">
+                <div class="form-group">
+                  <label for="profileName">Full Name</label>
+                  <input class="form-control" type="text" id="profileName" required>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="profileCurrency">Default Currency</label>
+                    <select class="form-control" id="profileCurrency">
+                      <option value="USD">💵 USD</option>
+                      <option value="EUR">💶 EUR</option>
+                      <option value="GBP">💷 GBP</option>
+                      <option value="JPY">💴 JPY</option>
+                      <option value="INR">💸 INR</option>
+                      <option value="CAD">🍁 CAD</option>
+                      <option value="AUD">🦘 AUD</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label for="profileBudget">Total Travel Budget (USD)</label>
+                    <input class="form-control" type="number" id="profileBudget" min="0" placeholder="0">
+                  </div>
+                </div>
+                <button type="submit" class="btn btn-primary">Save Changes</button>
+              </form>
+            </div>
+
+            <div class="card">
+              <div class="card-title">🔐 Change Password</div>
+              <form id="passwordForm">
+                <div class="form-group">
+                  <label for="currentPassword">Current Password</label>
+                  <div class="password-wrap">
+                    <input class="form-control" type="password" id="currentPassword" required>
+                    <button type="button" class="toggle-pass" tabindex="-1">👁</button>
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="newPassword">New Password</label>
+                    <div class="password-wrap">
+                      <input class="form-control" type="password" id="newPassword" required minlength="6">
+                      <button type="button" class="toggle-pass" tabindex="-1">👁</button>
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label for="confirmNewPassword">Confirm New Password</label>
+                    <div class="password-wrap">
+                      <input class="form-control" type="password" id="confirmNewPassword" required>
+                      <button type="button" class="toggle-pass" tabindex="-1">👁</button>
+                    </div>
+                  </div>
+                </div>
+                <button type="submit" class="btn btn-primary">Change Password</button>
+              </form>
+            </div>
+
+            <div class="card" style="border-color:rgba(239,68,68,0.2)">
+              <div class="card-title" style="color:#f87171">⚠️ Danger Zone</div>
+              <p style="color:var(--text-muted);font-size:0.875rem;margin-bottom:16px">This will permanently delete all your expenses and cannot be undone.</p>
+              <button class="btn btn-danger" onclick="if(confirm('Delete ALL expenses? This cannot be undone.'))clearAllExpenses()">🗑️ Clear All Expenses</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- ===== ADD/EDIT EXPENSE PANEL ===== -->
+  <div class="panel-overlay" id="expensePanelOverlay">
+    <div class="side-panel">
+      <div class="panel-header">
+        <h2 id="expensePanelTitle">Add Expense</h2>
+        <button class="btn btn-secondary btn-icon" id="closeExpensePanel">✕</button>
+      </div>
+      <form id="expenseForm" style="flex:1;overflow-y:auto">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="expAmount">Amount *</label>
+            <input class="form-control" type="number" id="expAmount" placeholder="0.00" step="0.01" min="0" required>
+          </div>
+          <div class="form-group">
+            <label for="expCurrency">Currency</label>
+            <select class="form-control" id="expCurrency">
+              <option value="USD">💵 USD</option>
+              <option value="EUR">💶 EUR</option>
+              <option value="GBP">💷 GBP</option>
+              <option value="JPY">💴 JPY</option>
+              <option value="INR">💸 INR</option>
+              <option value="CAD">🍁 CAD</option>
+              <option value="AUD">🦘 AUD</option>
+              <option value="CHF">🇨🇭 CHF</option>
+              <option value="CNY">🈴 CNY</option>
+              <option value="SGD">🇸🇬 SGD</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="expCategory">Category *</label>
+          <select class="form-control" id="expCategory" required>
+            <option value="food">🍽️ Food & Dining</option>
+            <option value="transport">🚗 Transportation</option>
+            <option value="accommodation">🏨 Accommodation</option>
+            <option value="entertainment">🎭 Entertainment</option>
+            <option value="shopping">🛍️ Shopping</option>
+            <option value="health">💊 Health & Medical</option>
+            <option value="communication">📱 Communication</option>
+            <option value="other">🔧 Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="expDesc">Description *</label>
+          <input class="form-control" type="text" id="expDesc" placeholder="What did you spend on?" required maxlength="200">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="expDate">Date *</label>
+            <input class="form-control" type="date" id="expDate" required>
+          </div>
+          <div class="form-group">
+            <label for="expTrip">Trip (optional)</label>
+            <select class="form-control" id="expTrip">
+              <option value="">— No Trip —</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="expLocation">Location</label>
+          <input class="form-control" type="text" id="expLocation" placeholder="City, Country">
+        </div>
+        <div class="form-group">
+          <label for="expNotes">Notes</label>
+          <input class="form-control" type="text" id="expNotes" placeholder="Any extra notes…" maxlength="500">
+        </div>
+        <div style="display:flex;gap:12px;margin-top:8px">
+          <button type="submit" class="btn btn-primary" id="expensePanelSubmit" style="flex:1;justify-content:center">Add Expense</button>
+          <button type="button" class="btn btn-secondary" onclick="closeExpensePanel()">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===== ADD/EDIT TRIP PANEL ===== -->
+  <div class="panel-overlay" id="tripPanelOverlay">
+    <div class="side-panel">
+      <div class="panel-header">
+        <h2 id="tripPanelTitle">New Trip</h2>
+        <button class="btn btn-secondary btn-icon" id="closeTripPanel">✕</button>
+      </div>
+      <form id="tripForm" style="flex:1;overflow-y:auto">
+        <div class="form-group">
+          <label for="tripName">Trip Name *</label>
+          <input class="form-control" type="text" id="tripName" placeholder="e.g. Summer Europe Tour" required maxlength="100">
+        </div>
+        <div class="form-group">
+          <label for="tripDest">Destination *</label>
+          <input class="form-control" type="text" id="tripDest" placeholder="e.g. Paris, France" required>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="tripStart">Start Date *</label>
+            <input class="form-control" type="date" id="tripStart" required>
+          </div>
+          <div class="form-group">
+            <label for="tripEnd">End Date *</label>
+            <input class="form-control" type="date" id="tripEnd" required>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="tripBudget">Budget</label>
+            <input class="form-control" type="number" id="tripBudget" placeholder="0.00" min="0" step="0.01">
+          </div>
+          <div class="form-group">
+            <label for="tripCurrency">Currency</label>
+            <select class="form-control" id="tripCurrency">
+              <option value="USD">💵 USD</option>
+              <option value="EUR">💶 EUR</option>
+              <option value="GBP">💷 GBP</option>
+              <option value="JPY">💴 JPY</option>
+              <option value="INR">💸 INR</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="tripStatus">Status</label>
+          <select class="form-control" id="tripStatus">
+            <option value="upcoming">📅 Upcoming</option>
+            <option value="active">🟢 Active</option>
+            <option value="completed">✅ Completed</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="tripDesc">Description</label>
+          <input class="form-control" type="text" id="tripDesc" placeholder="Brief description…" maxlength="500">
+        </div>
+        <div style="display:flex;gap:12px;margin-top:8px">
+          <button type="submit" class="btn btn-primary" id="tripPanelSubmit" style="flex:1;justify-content:center">Create Trip</button>
+          <button type="button" class="btn btn-secondary" onclick="closeTripPanel()">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/js/main.js"></script>
+  <script src="/js/dashboard.js"></script>
+  <script>
+    // Password toggles on dashboard
+    document.querySelectorAll('.toggle-pass').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const input = btn.previousElementSibling;
+        if (input && input.tagName === 'INPUT') {
+          input.type = input.type === 'password' ? 'text' : 'password';
+          btn.textContent = input.type === 'password' ? '👁' : '🙈';
+        }
+      });
+    });
+    async function clearAllExpenses() {
+      try {
+        Spinner.show();
+        await API.delete('/expenses');
+        await loadExpenses();
+        Toast.success('All expenses cleared.');
+        renderOverview();
+      } catch(e) { Toast.error(e.message); }
+      finally { Spinner.hide(); }
+    }
+  </script>
+</body>
+</html>

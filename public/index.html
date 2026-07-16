@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TravelTracker — Smart Expense Management</title>
+  <meta name="description" content="Track your travel expenses intelligently with DSA-powered analytics, multi-currency support, and MongoDB-backed secure accounts.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+  <!-- ===== NAVBAR ===== -->
+  <nav class="navbar" id="navbar">
+    <div class="nav-inner">
+      <a href="/" class="logo">
+        <div class="logo-icon">✈️</div>
+        TravelTracker
+      </a>
+      <div class="nav-links">
+        <a href="#features" class="nav-link">Features</a>
+        <a href="#dsa" class="nav-link">DSA Tech</a>
+        <a href="#about" class="nav-link">About</a>
+      </div>
+      <div class="nav-actions">
+        <button class="btn btn-secondary btn-sm" onclick="Modal.open('authModal')" id="navLoginBtn">Sign In</button>
+        <button class="btn btn-primary btn-sm" onclick="Modal.open('authModal'); setTimeout(()=>document.querySelector('[data-tab=register]').click(),100)">Get Started</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ===== HERO ===== -->
+  <section class="hero" id="home">
+    <div class="hero-bg"></div>
+    <div class="hero-grid"></div>
+    <div class="hero-inner">
+      <div class="hero-text">
+        <div class="hero-badge"><span></span>DSA-Powered Financial Tool</div>
+        <h1 class="hero-title">Track Every<br><span class="text-gradient">Travel Expense</span><br>Intelligently</h1>
+        <p class="hero-desc">The only expense tracker built on solid computer science fundamentals — Binary Search Trees, Hash Maps, and Graph Algorithms working behind the scenes for you.</p>
+        <div class="hero-cta">
+          <button class="btn btn-primary btn-lg" onclick="Modal.open('authModal'); setTimeout(()=>document.querySelector('[data-tab=register]').click(),100)">
+            🚀 Start Free — No Card Needed
+          </button>
+          <a href="#features" class="btn btn-secondary btn-lg">Explore Features</a>
+        </div>
+        <div class="hero-stats">
+          <div>
+            <div class="hero-stat-num">O(log n)</div>
+            <div class="hero-stat-label">Category Lookup</div>
+          </div>
+          <div>
+            <div class="hero-stat-num">10+</div>
+            <div class="hero-stat-label">Currencies</div>
+          </div>
+          <div>
+            <div class="hero-stat-num">100%</div>
+            <div class="hero-stat-label">Secure & Private</div>
+          </div>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="floating-tag floating-tag-1" style="color:#34d399">✅ Expense Saved!</div>
+        <div class="hero-card-mockup">
+          <div class="mockup-header">
+            <div class="mockup-title">✈️ Trip to Tokyo</div>
+            <div class="mockup-badge">🟢 Active</div>
+          </div>
+          <div class="mockup-total">$1,284.50</div>
+          <div class="mockup-sub">of $2,000 budget · 64% used</div>
+          <div class="mockup-bar-wrap">
+            <div class="mockup-bar-label"><span>🍽️ Food</span><span>$380</span></div>
+            <div class="mockup-bar"><div class="mockup-bar-fill" style="width:75%;background:linear-gradient(90deg,#fbbf24,#f59e0b)"></div></div>
+          </div>
+          <div class="mockup-bar-wrap">
+            <div class="mockup-bar-label"><span>🏨 Hotel</span><span>$620</span></div>
+            <div class="mockup-bar"><div class="mockup-bar-fill" style="width:55%;background:linear-gradient(90deg,#60a5fa,#3b82f6)"></div></div>
+          </div>
+          <div class="mockup-bar-wrap">
+            <div class="mockup-bar-label"><span>🚗 Transport</span><span>$284</span></div>
+            <div class="mockup-bar"><div class="mockup-bar-fill" style="width:35%;background:linear-gradient(90deg,#a78bfa,#7c3aed)"></div></div>
+          </div>
+        </div>
+        <div class="floating-tag floating-tag-2" style="color:#60a5fa">📊 $284 saved vs last trip</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== FEATURES ===== -->
+  <section class="section" id="features" style="background:var(--bg-card)">
+    <div class="container">
+      <div class="section-label">What Makes Us Different</div>
+      <h2 class="section-title">Everything You Need to <span class="text-gradient">Travel Smart</span></h2>
+      <p class="section-desc">Not just a spreadsheet. A full-stack expense intelligence system built on proven computer science fundamentals.</p>
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon-wrap" style="background:rgba(59,130,246,0.12)">💱</div>
+          <h3>10 Currencies</h3>
+          <p>O(1) hash-map currency conversion across USD, EUR, GBP, JPY, INR and more. All values unified to USD for analytics.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon-wrap" style="background:rgba(16,185,129,0.12)">✈️</div>
+          <h3>Trip Management</h3>
+          <p>Organise expenses by trip with budget tracking, status lifecycle, and progress indicators.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon-wrap" style="background:rgba(245,158,11,0.12)">📊</div>
+          <h3>Visual Analytics</h3>
+          <p>Interactive Chart.js bar, donut and line charts for monthly trends, category breakdowns, and top expenses.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon-wrap" style="background:rgba(124,58,237,0.12)">🔐</div>
+          <h3>Secure Accounts</h3>
+          <p>bcrypt-hashed passwords, JWT authentication, and MongoDB Atlas cloud storage keep your data safe.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon-wrap" style="background:rgba(236,72,153,0.12)">⚡</div>
+          <h3>Instant Sort & Filter</h3>
+          <p>QuickSort implementation to order expenses by date, amount, or category in real time with live search.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon-wrap" style="background:rgba(6,182,212,0.12)">🧠</div>
+          <h3>DSA Visualizer</h3>
+          <p>Explore the actual data structures powering the app — Stack, BST, Hash Map, QuickSort — with annotated code.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== DSA SECTION ===== -->
+  <section class="section" id="dsa">
+    <div class="container">
+      <div class="section-label">Computer Science Inside</div>
+      <h2 class="section-title">Powered by <span class="text-gradient">Real Algorithms</span></h2>
+      <p class="section-desc">Every feature has a data structure behind it. This isn't just an app — it's a live DSA demonstration.</p>
+      <div class="dsa-grid">
+        <div class="dsa-card">
+          <span class="dsa-badge">Stack — LIFO</span>
+          <h4>🏗️ Expense History</h4>
+          <p>Push/pop operations manage your expense log. Undo your last action in O(1) time with a classic stack.</p>
+          <div class="dsa-complexity">push/pop → O(1)</div>
+        </div>
+        <div class="dsa-card">
+          <span class="dsa-badge">BST — Tree</span>
+          <h4>🌳 Category Organization</h4>
+          <p>Expense categories are stored in a Binary Search Tree enabling O(log n) lookup and in-order sorted display.</p>
+          <div class="dsa-complexity">search/insert → O(log n)</div>
+        </div>
+        <div class="dsa-card">
+          <span class="dsa-badge">Hash Map — O(1)</span>
+          <h4>🗂️ Currency Conversion</h4>
+          <p>Exchange rates live in an unordered_map / JS object giving constant-time lookup for any currency pair.</p>
+          <div class="dsa-complexity">lookup → O(1) average</div>
+        </div>
+        <div class="dsa-card">
+          <span class="dsa-badge">QuickSort</span>
+          <h4>⚡ Expense Sorting</h4>
+          <p>Client-side QuickSort lets you re-order hundreds of expenses by date, amount or category instantly.</p>
+          <div class="dsa-complexity">average → O(n log n)</div>
+        </div>
+        <div class="dsa-card">
+          <span class="dsa-badge">Graph — BFS/DFS</span>
+          <h4>🌐 Trip Optimization</h4>
+          <p>Spending category relationships modeled as a weighted graph to surface insights and budget suggestions.</p>
+          <div class="dsa-complexity">traversal → O(V + E)</div>
+        </div>
+        <div class="dsa-card">
+          <span class="dsa-badge">Aggregation Pipeline</span>
+          <h4>🔍 MongoDB Analytics</h4>
+          <p>Server-side MongoDB aggregation replaces brute-force scans with indexed, grouped analytics queries.</p>
+          <div class="dsa-complexity">indexed query → O(log n)</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== ABOUT ===== -->
+  <section class="section" id="about" style="background:var(--bg-card)">
+    <div class="container" style="max-width:800px;text-align:center">
+      <div class="section-label">About This Project</div>
+      <h2 class="section-title">A College Project Done <span class="text-gradient">Right</span></h2>
+      <p style="color:var(--text-secondary);font-size:1.05rem;line-height:1.8;margin-bottom:32px">
+        TravelTracker was built as a Data Structures & Algorithms college project that goes beyond theory.
+        It's a production-grade Node.js + Express + MongoDB Atlas backend serving a polished dark-mode frontend
+        — all while demonstrating Stack, BST, Hash Map, QuickSort, and Graph algorithms in a real-world context.
+      </p>
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+        <span class="badge badge-blue" style="font-size:0.82rem;padding:8px 16px">Node.js + Express</span>
+        <span class="badge badge-green" style="font-size:0.82rem;padding:8px 16px">MongoDB Atlas</span>
+        <span class="badge badge-amber" style="font-size:0.82rem;padding:8px 16px">JWT Auth</span>
+        <span class="badge badge-purple" style="font-size:0.82rem;padding:8px 16px">Chart.js</span>
+        <span class="badge badge-red" style="font-size:0.82rem;padding:8px 16px">bcrypt</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <div class="logo" style="font-size:1.2rem;text-decoration:none">
+            <div class="logo-icon" style="width:32px;height:32px;font-size:1rem">✈️</div>
+            TravelTracker
+          </div>
+          <p>Smart expense management powered by Data Structures & Algorithms. Built for travellers who care about their money.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Product</h4>
+          <ul>
+            <li><a href="#features">Features</a></li>
+            <li><a href="#dsa">DSA Tech</a></li>
+            <li><a href="#about">About</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Get Started</h4>
+          <ul>
+            <li><a href="#" onclick="Modal.open('authModal')">Sign In</a></li>
+            <li><a href="#" onclick="Modal.open('authModal');setTimeout(()=>document.querySelector('[data-tab=register]').click(),100)">Register</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2025 TravelTracker. College DSA Project.</span>
+        <span>Built with ❤️ using Node.js, MongoDB Atlas & Vanilla JS</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===== AUTH MODAL ===== -->
+  <div class="modal-overlay" id="authModal">
+    <div class="modal">
+      <button class="modal-close" onclick="Modal.close('authModal')">✕</button>
+      <div class="modal-logo">
+        <div class="logo-icon">✈️</div>
+        <span>TravelTracker</span>
+      </div>
+      <h2 id="authModalTitle">Welcome back</h2>
+      <p class="modal-sub" id="authModalSub">Sign in to your account to continue.</p>
+
+      <div class="auth-tabs">
+        <button class="auth-tab active" data-tab="login">Sign In</button>
+        <button class="auth-tab" data-tab="register">Create Account</button>
+      </div>
+
+      <!-- LOGIN -->
+      <form class="auth-form active" id="loginForm">
+        <div class="form-group">
+          <label for="loginEmail">Email Address</label>
+          <input class="form-control" type="email" id="loginEmail" placeholder="you@example.com" required autocomplete="email">
+        </div>
+        <div class="form-group">
+          <label for="loginPassword">Password</label>
+          <div class="password-wrap">
+            <input class="form-control" type="password" id="loginPassword" placeholder="••••••••" required autocomplete="current-password">
+            <button type="button" class="toggle-pass" tabindex="-1">👁</button>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;padding:13px">Sign In →</button>
+        <div class="divider">or</div>
+        <p style="text-align:center;font-size:0.85rem;color:var(--text-muted)">
+          No account? <a href="#" style="color:#60a5fa;text-decoration:none" onclick="document.querySelector('[data-tab=register]').click()">Create one free</a>
+        </p>
+      </form>
+
+      <!-- REGISTER -->
+      <form class="auth-form" id="registerForm">
+        <div class="form-group">
+          <label for="regName">Full Name</label>
+          <input class="form-control" type="text" id="regName" placeholder="John Doe" required autocomplete="name">
+        </div>
+        <div class="form-group">
+          <label for="regEmail">Email Address</label>
+          <input class="form-control" type="email" id="regEmail" placeholder="you@example.com" required autocomplete="email">
+        </div>
+        <div class="form-group">
+          <label for="regPassword">Password</label>
+          <div class="password-wrap">
+            <input class="form-control" type="password" id="regPassword" placeholder="Min. 6 characters" required autocomplete="new-password">
+            <button type="button" class="toggle-pass" tabindex="-1">👁</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="regConfirm">Confirm Password</label>
+          <div class="password-wrap">
+            <input class="form-control" type="password" id="regConfirm" placeholder="Repeat password" required autocomplete="new-password">
+            <button type="button" class="toggle-pass" tabindex="-1">👁</button>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;padding:13px">Create Account →</button>
+        <div class="divider">or</div>
+        <p style="text-align:center;font-size:0.85rem;color:var(--text-muted)">
+          Already have an account? <a href="#" style="color:#60a5fa;text-decoration:none" onclick="document.querySelector('[data-tab=login]').click()">Sign in</a>
+        </p>
+      </form>
+    </div>
+  </div>
+
+  <script src="/js/main.js"></script>
+</body>
+</html>
